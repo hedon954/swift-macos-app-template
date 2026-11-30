@@ -74,7 +74,7 @@ struct AppUpdateSettingsPage: View {
                 Button(updates.status == .checking ? "正在检查…" : "检查更新") {
                     Task { await updates.checkManually() }
                 }
-                .disabled(updates.status == .checking)
+                .disabled(updates.isBusy)
                 switch updates.status {
                 case .checking:
                     ProgressView("正在查询官方发布…").controlSize(.small)
@@ -90,10 +90,8 @@ struct AppUpdateSettingsPage: View {
             if case let .available(offer) = updates.status {
                 Section("可用更新") {
                     LabeledContent("新版本", value: offer.version)
-                    if !offer.notes.isEmpty {
-                        Text(offer.notes).textSelection(.enabled)
-                    }
-                    Link("查看发行说明并下载", destination: offer.url)
+                    MarkdownText(markdown: offer.notes.isEmpty ? "这个版本没有发布说明。" : offer.notes)
+                    UpdateInstallControls(updates: updates, offer: offer)
                 }
             }
         }

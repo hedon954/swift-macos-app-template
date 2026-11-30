@@ -55,7 +55,7 @@ private struct StarterApp: App {
                         showUpdateSettings()
                         Task { await updates.checkManually() }
                     }
-                    .disabled(updates.status == .checking)
+                    .disabled(updates.isBusy)
                 }
             }
         }
@@ -63,6 +63,7 @@ private struct StarterApp: App {
         Window("设置", id: AppSceneID.settings) {
             SettingsView(destination: $destination, updates: updates)
                 .frame(minHeight: 360)
+                .sheet(isPresented: $updates.showsSheet) { AppUpdateSheet(updates: updates) }
         }
         .defaultSize(width: 940, height: 520)
         .windowToolbarStyle(.unified(showsTitle: false))
@@ -71,6 +72,7 @@ private struct StarterApp: App {
     private func showUpdateSettings() {
         destination = .update
         updates.showsBanner = false
+        updates.showsSheet = true
         openWindow(id: AppSceneID.settings)
     }
 }

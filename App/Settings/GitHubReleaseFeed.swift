@@ -45,10 +45,16 @@ struct AppVersion: Comparable {
     }
 }
 
+struct UpdateAsset: Equatable, Sendable {
+    let url: URL
+    let sha256: String
+}
+
 struct AppUpdateOffer: Equatable, Sendable {
     let version: String
     let notes: String
     let url: URL
+    var asset: UpdateAsset?
 }
 
 enum ReleaseFeedError: String, LocalizedError {
@@ -63,9 +69,15 @@ enum ReleaseFeedError: String, LocalizedError {
 }
 
 enum GitHubReleaseFeed {
+    private struct Asset: Decodable {
+        let name: String
+        let digest: String?
+    }
+
     private struct Release: Decodable {
         var tagName: String
         var body: String?
+        var assets: [Asset]?
         var draft: Bool
         var prerelease: Bool
     }
@@ -92,6 +104,16 @@ enum GitHubReleaseFeed {
             throw ReleaseFeedError.invalidVersion
         }
         guard remote > local else { return nil }
-        return AppUpdateOffer(version: release.tagName, notes: release.body ?? "", url: repository.releaseURL(tag: release.tagName))
+        let images = (release.assets ?? []).filter { $0.name.hasSuffix(".dmg") }
+        var offer = AppUpdateOffer(version: release.tagName, notes: release.body ?? "", url: repository.releaseURL(tag: release.tagName))
+        if images.count == 1, let image = images.first, !image.name.contains("/"),
+           let digest = image.digest, digest.wholeMatch(of: /sha256:[a-fA-F0-9]{64}/) != nil
+        {
+            let url = URL.httpsGitHub
+                .appending(path: "\(repository.slug)/releases/download/\(release.tagName)")
+                .appending(component: image.name)
+            offer.asset = UpdateAsset(url: url, sha256: String(digest.dropFirst(7)).lowercased())
+        }
+        return offer
     }
 }

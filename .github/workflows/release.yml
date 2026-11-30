@@ -18,4 +18,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$RELEASE_TAG" build/release/*.dmg --verify-tag --generate-notes
+        run: gh release create "$RELEASE_TAG" build/release/*.dmg build/release/*.dmg.sha256 --verify-tag --generate-notes

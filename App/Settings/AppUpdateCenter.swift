@@ -1,3 +1,4 @@
+import AppKit
 import Combine
 import Foundation
 
@@ -13,6 +14,62 @@ final class AppUpdateCenter: ObservableObject {
     @Published var showsBanner = false
     @Published var checksOnLaunch: Bool {
         didSet { defaults.set(checksOnLaunch, forKey: preferenceKey) }
+    }
+
+    @Published var showsSheet = false
+    @Published private(set) var downloadFraction: Double?
+    @Published private(set) var installMessage = ""
+    @Published private(set) var isInstalling = false
+    private var download: Task<Void, Never>?
+
+    var isBusy: Bool {
+        status == .checking || downloadFraction != nil || isInstalling
+    }
+
+    func installCurrentOffer() {
+        guard !isBusy, case let .available(offer) = status, let asset = offer.asset else { return }
+        downloadFraction = 0
+        installMessage = ""
+        download = Task {
+            defer { downloadFraction = nil; download = nil }
+            do {
+                let target = Bundle.main.bundleURL
+                let stage = try await AppUpdateInstaller.prepare(asset: asset, version: offer.version, target: target) { fraction in
+                    Task { @MainActor [weak self] in
+                        if self?.downloadFraction != nil {
+                            self?.downloadFraction = fraction
+                        }
+                    }
+                }
+                do {
+                    try Task.checkCancellation()
+                    let helper = try AppUpdateInstaller.scheduleRelaunch(stage: stage, target: target)
+                    helper.terminationHandler = { [weak self] _ in
+                        Task { @MainActor in
+                            self?.isInstalling = false
+                            self?.installMessage = "应用没有退出，更新已取消。"
+                        }
+                    }
+                } catch {
+                    try? FileManager.default.removeItem(at: stage)
+                    throw error
+                }
+                isInstalling = true
+                showsSheet = false
+                for window in NSApp.windows {
+                    if let sheet = window.attachedSheet {
+                        window.endSheet(sheet)
+                    }
+                }
+                DispatchQueue.main.async { NSApp.terminate(nil) }
+            } catch {
+                installMessage = Task.isCancelled ? "已取消更新。" : error.localizedDescription
+            }
+        }
+    }
+
+    func cancelInstall() {
+        download?.cancel()
     }
 
     let repository: ReleaseRepository?
@@ -62,8 +119,9 @@ final class AppUpdateCenter: ObservableObject {
     }
 
     private func check(automatic: Bool, now: Date) async {
-        guard let repository, status != .checking else { return }
+        guard let repository, !isBusy else { return }
         defaults.set(now, forKey: lastAttemptKey)
+        installMessage = ""
         status = .checking
         showsBanner = false
         do {

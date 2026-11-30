@@ -45,7 +45,7 @@ format-check:
 
 lint:
 	swiftlint lint --strict --quiet --config .swiftlint.yml
-	shellcheck scripts/*.sh
+	shellcheck scripts/*.sh Resources/*.sh
 	actionlint
 
 check:

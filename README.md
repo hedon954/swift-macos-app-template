@@ -10,7 +10,7 @@ make upgrade
 
 Set the app name, bundle ID, version, and build number in `Config/App.xcconfig`. The internal scheme is `SwiftApp`. Set the minimum OS version in `project.yml`.
 
-Set `UPDATE_REPOSITORY` in `Config/App.xcconfig` to your product's public GitHub repository in `owner/repo` format. Leave it empty to show only the version and build number in Settings. When configured, the app menu and the Updates pane can check for a release and open its download page. Release builds check on launch at most once per 24 hours by default. Debug builds disable launch checks by default.
+Set `UPDATE_REPOSITORY` in `Config/App.xcconfig` to your product's public GitHub repository in `owner/repo` format. Leave it empty to show only the version and build number in Settings. When configured, users can check from the app menu or the Updates pane, read Markdown release notes, and select **Update Now** to download, verify, install, and relaunch. Publish one Universal 2 DMG per release. The app verifies it against the SHA-256 digest supplied by GitHub. Move the app from a disk image or read-only directory to a writable location before updating. Release builds check on launch at most once per 24 hours by default. Debug builds disable launch checks by default.
 
 - `make upgrade` builds an arm64 Release app, quits the previous app at the destination, and installs the new build. Reopen it from the Dock. The default destination is `/Applications`. Override it with `make upgrade INSTALL_DIR="$HOME/Applications"`.
 - `make run` opens the arm64 Debug build for this checkout. Run a specific test with `make test TEST_FILTER=SwiftAppTests/AppBundleTests`.
