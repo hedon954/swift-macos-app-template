@@ -1,6 +1,6 @@
 ---
-name: swift-app-release
-description: Prepare a macOS release, verify a Universal 2 DMG, or publish an authorized release with a GitHub tag.
+name: release-macos-app
+description: Prepare a macOS release, verify the Universal 2 DMG and release notes, or push a version tag when the user requests publication.
 ---
 
 Review what shipped since the last release tag. Move the corresponding user-visible changes from Unreleased into this version's changelog entry. Cover compatibility, privacy, migration, and known limitations where applicable. Set the marketing version and increment the build number in `Config/App.xcconfig`. Follow the [document lifecycle](../../../docs/README.md) to update indexes and review documents leaving the three-version window.

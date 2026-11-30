@@ -1,9 +1,10 @@
 .DEFAULT_GOAL := help
-.PHONY: docs-check release-notes help upgrade setup env generate build run test format format-check lint check verify dmg release clean
+.PHONY: docs-check release-notes help upgrade init setup env generate build run test format format-check lint check verify dmg release clean
 
 help:
 	@printf '%s\n' \
 	  'upgrade       Build arm64 Release and update /Applications (INSTALL_DIR overrides)' \
+	  'init          Personalize this checkout with the interactive product wizard' \
 	  'setup         Install development tools and hooks, generate the Xcode project' \
 	  'build / run   Build arm64 Debug / launch this checkout' \
 	  'test          Run arm64 unit tests (optional TEST_FILTER=SwiftAppTests/...)' \
@@ -15,6 +16,9 @@ help:
 	  'docs-check     Validate document indexes, versions and lifecycle links' \
 	  'release-notes  Extract reviewed changelog Markdown (RELEASE_TAG=vX.Y.Z)' \
 	  'env / generate / format-check / lint / clean'
+
+init:
+	@python3 -B scripts/init_product.py
 
 setup:
 	@command -v brew >/dev/null 2>&1 || (echo "Homebrew is required: https://brew.sh" >&2; exit 1)
@@ -52,9 +56,10 @@ lint:
 
 docs-check:
 	python3 -B scripts/check_docs.py
-	python3 -B -m unittest discover -s scripts/tests
+	python3 -B -m unittest discover -s scripts/tests -p test_documents.py
 
 check: docs-check
+	python3 -B -m unittest discover -s scripts/tests -p test_init_product.py
 	@$(MAKE) env
 	@$(MAKE) format-check
 	@$(MAKE) lint

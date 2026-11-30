@@ -1,9 +1,9 @@
 ---
-name: swift-app-adr
-description: Compare options and write an architecture decision record for long-lived dependencies, storage, permissions, architecture, or distribution choices.
+name: record-decision
+description: Compare architecture options that affect long-term maintenance, record the decision and its trade-offs, or revise an existing ADR.
 ---
 
-Find the relevant PRD and accepted ADRs. Identify the constraint driving the decision and compare the maintenance, migration, and compatibility costs of the viable options. For a new macOS dependency, verify the minimum OS version and both release architectures.
+Find the relevant requirements and accepted ADRs. Identify the constraint driving the decision and compare maintenance, migration, and compatibility costs. For platform dependencies, verify the project's supported OS versions and architectures. During a discussion, present trade-offs and keep unresolved questions open.
 
 Follow the project's numbering convention when recording a decision. New projects can start in `docs/adr/` with the [ADR outline](references/adr.md). Include verification commands or experiment results and identify assumptions that still need testing. Link a replacement decision to its predecessor in both directions.
 

@@ -1,6 +1,6 @@
 ---
-name: swift-app-verify
-description: Verify Swift app changes, run static checks and XCTest, diagnose build failures, and report the evidence.
+name: verify-macos-change
+description: Verify a macOS change against requirements and regressions. Run relevant tests and check window behavior, installation, or upgrades as appropriate.
 ---
 
 Use `make check` during development. Reproduce individual test failures with `TEST_FILTER`. Inspect the generated result bundle with `xcrun xcresulttool` when needed. Clear the test filter for the final `make verify` run.

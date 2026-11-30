@@ -1,14 +1,16 @@
 # Swift macOS App Template
 
-Create a repository using GitHub's **Use this template** button. On an Apple Silicon Mac with full Xcode (Swift 6), Homebrew, and Python 3, run the following commands.
+After creating a repository with GitHub's **Use this template** button, run `make init` at its root. The wizard asks for the product name, bundle ID, optional public update repository, version, and build number. Press Return to accept a displayed default. At the preview, enter a field number to edit it or press Return to save. Run the wizard again to change the configuration.
+
+On an Apple Silicon Mac, install full Xcode (Swift 6), Homebrew, and Python 3. After cloning a configured project, team members can run the following commands.
 
 ```sh
 make setup
+make run
 make verify
-make upgrade
 ```
 
-Set the app name, bundle ID, version, and build number in `Config/App.xcconfig`. The internal scheme is `SwiftApp`. Set the minimum OS version in `project.yml`.
+Once you have checked the app, run `make upgrade` to install it locally. The wizard updates `Config/App.xcconfig`, the README title, and the Codex environment name. The internal scheme is `SwiftApp`. Set the minimum OS version in `project.yml`.
 
 Set `UPDATE_REPOSITORY` in `Config/App.xcconfig` to your product's public GitHub repository in `owner/repo` format. Leave it empty to show only the version and build number in Settings. When configured, users can check from the app menu or the Updates pane, read Markdown release notes, and select **Update Now** to download, verify, install, and relaunch. Publish one Universal 2 DMG per release. The app verifies it against the SHA-256 digest supplied by GitHub. Move the app from a disk image or read-only directory to a writable location before updating. Release builds check on launch at most once per 24 hours by default. Debug builds disable launch checks by default.
 
@@ -18,3 +20,16 @@ Set `UPDATE_REPOSITORY` in `Config/App.xcconfig` to your product's public GitHub
 - Run `make` to list all commands. The repository includes the automation scripts and engineering skills.
 
 See the [project documentation](docs/README.md) for product requirements, architecture decisions, technical designs, and release notes.
+
+## Working with Codex
+
+Open the product repository in Codex to use its bundled skills. For example, ask `$define-requirements` to outline a first-time import workflow or `$design-feature` to design how an interrupted import should resume.
+
+| Task | Skill |
+| --- | --- |
+| Define requirements and acceptance criteria | `define-requirements` |
+| Compare architecture options and record a lasting decision | `record-decision` |
+| Review a technical design before coding | `design-feature` |
+| Implement a feature or fix a bug | `implement-macos-change` |
+| Verify a change | `verify-macos-change` |
+| Prepare or publish a macOS release | `release-macos-app` |

@@ -1,6 +1,6 @@
 ---
-name: swift-app-prd
-description: Clarify macOS product requirements, write a PRD, or turn an existing requirement into observable acceptance criteria.
+name: define-requirements
+description: Clarify product requirements, scope, and observable acceptance criteria, or write and revise a PRD when requested.
 ---
 
 Read existing PRDs first. Identify the user, their current workflow, and the outcome that should change. For a discussion, present the findings in the conversation. When asked for a document, follow the project's numbering and directory conventions. New projects can start in `docs/prd/`.
