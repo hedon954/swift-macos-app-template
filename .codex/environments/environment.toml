@@ -1,0 +1,10 @@
+version = 1
+name = "Swift App"
+
+[setup]
+script = "make setup"
+
+[[actions]]
+name = "Run"
+icon = "run"
+command = "make run"
