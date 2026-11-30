@@ -8,6 +8,8 @@ import subprocess
 import sys
 import tempfile
 
+from cli_locale import translator
+
 
 def bundle_id(app):
     with (app / "Contents/Info.plist").open("rb") as plist:
@@ -15,6 +17,7 @@ def bundle_id(app):
 
 
 def install(source, directory):
+    tr = translator()
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / source.name
     with tempfile.TemporaryDirectory(prefix=".swift-upgrade-", dir=directory) as stage:
@@ -25,10 +28,10 @@ def install(source, directory):
         try:
             fcntl.flock(lock, fcntl.LOCK_EX)
             if target.is_symlink():
-                sys.exit(f"Refusing to replace symbolic link {target}")
+                sys.exit(tr("Refusing to replace symbolic link {0}").format(target))
             if target.exists():
                 if bundle_id(target) != bundle_id(candidate):
-                    sys.exit(f"Another product already occupies {target}")
+                    sys.exit(tr("Another product already occupies {0}").format(target))
                 subprocess.run(["swift", "scripts/quit-app.swift", target], check=True)
                 # Darwin RENAME_SWAP atomically exchanges the two directories.
                 libc = ctypes.CDLL(None, use_errno=True)
@@ -39,7 +42,7 @@ def install(source, directory):
                 candidate.rename(target)
         finally:
             os.close(lock)
-    print(f"Installed {target}")
+    print(tr("Installed {0}").format(target))
 
 
 if __name__ == "__main__":

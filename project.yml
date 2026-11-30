@@ -1,5 +1,6 @@
 name: SwiftApp
 options:
+  developmentLanguage: en
   deploymentTarget:
     macOS: "15.0"
 packages:

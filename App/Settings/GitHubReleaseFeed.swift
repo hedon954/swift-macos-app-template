@@ -55,16 +55,20 @@ struct AppUpdateOffer: Equatable, Sendable {
     let notes: String
     let url: URL
     var asset: UpdateAsset?
+
+    var displayNotes: String {
+        notes.isEmpty ? String(localized: "No release notes are available for this version.") : notes
+    }
 }
 
 enum ReleaseFeedError: String, LocalizedError {
-    case unavailable = "无法连接更新服务，请稍后重试。"
-    case missing = "没有找到公开的正式发布版本。"
-    case limited = "GitHub 暂时限制了请求，请稍后重试。"
-    case invalidVersion = "无法识别版本号。"
+    case unavailable = "The update service is unavailable. Try again later."
+    case missing = "No public release was found."
+    case limited = "GitHub is limiting requests. Try again later."
+    case invalidVersion = "The version number is invalid."
 
     var errorDescription: String? {
-        rawValue
+        NSLocalizedString(rawValue, comment: "")
     }
 }
 

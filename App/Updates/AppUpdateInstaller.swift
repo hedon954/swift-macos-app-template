@@ -3,14 +3,14 @@ import Foundation
 import Security
 
 enum InstallFailure: String, LocalizedError {
-    case location = "请把 App 移到可写的「应用程序」目录后重试，也可从发布页手动安装。"
-    case download = "下载更新失败，请稍后重试。"
-    case checksum = "磁盘映像的 SHA-256 校验失败。"
-    case package = "安装包的签名、应用标识或版本与本次更新不符。"
-    case replace = "无法准备或替换应用，保留了当前版本。"
+    case location = "Move the app to a writable Applications folder and try again, or install it from the release page."
+    case download = "The update could not be downloaded. Try again later."
+    case checksum = "The disk image failed SHA-256 verification."
+    case package = "The signing identity, bundle identifier, or version does not match the expected update."
+    case replace = "The app could not be replaced. Your current version was kept."
 
     var errorDescription: String? {
-        rawValue
+        NSLocalizedString(rawValue, comment: "")
     }
 }
 

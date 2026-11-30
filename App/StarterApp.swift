@@ -32,9 +32,9 @@ private struct StarterApp: App {
                 if updates.showsBanner, case let .available(offer) = updates.status {
                     HStack(spacing: 12) {
                         Image(systemName: "arrow.down.circle")
-                        Text("新版本 \(offer.version) 可用")
-                        Button("稍后") { updates.showsBanner = false }
-                        Button("查看") { showUpdateSettings() }
+                        Text("Version \(offer.version) is available")
+                        Button("Later") { updates.showsBanner = false }
+                        Button("View") { showUpdateSettings() }
                     }
                     .padding(8)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
@@ -46,12 +46,12 @@ private struct StarterApp: App {
         }
         .commands {
             CommandGroup(replacing: .appSettings) {
-                Button("设置…") { openWindow(id: AppSceneID.settings) }
+                Button("Settings…") { openWindow(id: AppSceneID.settings) }
                     .keyboardShortcut(",", modifiers: .command)
             }
             CommandGroup(after: .appInfo) {
                 if updates.repository != nil {
-                    Button("检查更新…") {
+                    Button("Check for Updates…") {
                         showUpdateSettings()
                         Task { await updates.checkManually() }
                     }
@@ -60,7 +60,7 @@ private struct StarterApp: App {
             }
         }
 
-        Window("设置", id: AppSceneID.settings) {
+        Window("Settings", id: AppSceneID.settings) {
             SettingsView(destination: $destination, updates: updates)
                 .frame(minHeight: 360)
                 .sheet(isPresented: $updates.showsSheet) { AppUpdateSheet(updates: updates) }

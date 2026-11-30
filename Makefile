@@ -2,20 +2,7 @@
 .PHONY: docs-check release-notes help upgrade init setup env generate build run test format format-check lint check verify dmg release clean
 
 help:
-	@printf '%s\n' \
-	  'upgrade       Build arm64 Release and update /Applications (INSTALL_DIR overrides)' \
-	  'init          Personalize this checkout with the interactive product wizard' \
-	  'setup         Install development tools and hooks, generate the Xcode project' \
-	  'build / run   Build arm64 Debug / launch this checkout' \
-	  'test          Run arm64 unit tests (optional TEST_FILTER=SwiftAppTests/...)' \
-	  'format        Apply SwiftFormat' \
-	  'check         Check documents, environment, formatting and lint' \
-	  'verify        Run check, build and tests' \
-	  'dmg           Package and check a Universal 2 release image' \
-	  'release       Verify this revision and build the release DMG' \
-	  'docs-check     Validate document indexes, versions and lifecycle links' \
-	  'release-notes  Extract reviewed changelog Markdown (RELEASE_TAG=vX.Y.Z)' \
-	  'env / generate / format-check / lint / clean'
+	@python3 -B scripts/cli_locale.py --help
 
 init:
 	@python3 -B scripts/init_product.py
@@ -26,7 +13,7 @@ setup:
 	@$(MAKE) env
 	pre-commit install
 	$(MAKE) generate
-	@echo "Ready. Open SwiftApp.xcodeproj or run make verify."
+	@python3 -B scripts/cli_locale.py "Ready. Open SwiftApp.xcodeproj or run make verify."
 
 env:
 	./scripts/check-env.sh

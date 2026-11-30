@@ -6,21 +6,21 @@ struct AppUpdateSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(title).font(.title2.weight(.semibold))
-            Text("当前版本 \(updates.version)").foregroundStyle(.secondary)
+            Text("Current version \(updates.version)").foregroundStyle(.secondary)
             switch updates.status {
             case let .available(offer):
                 ScrollView {
-                    MarkdownText(markdown: offer.notes.isEmpty ? "这个版本没有发布说明。" : offer.notes)
+                    MarkdownText(markdown: offer.displayNotes)
                 }
                 .frame(minHeight: 140, maxHeight: 260)
             case .checking:
-                ProgressView("正在查询官方发布…").controlSize(.small)
+                ProgressView("Checking the latest release…").controlSize(.small)
             case let .failed(message):
                 Text(message).foregroundStyle(.secondary).textSelection(.enabled)
             default:
                 EmptyView()
             }
-            Toggle("启动时检查更新", isOn: $updates.checksOnLaunch)
+            Toggle("Check for updates on launch", isOn: $updates.checksOnLaunch)
             if case let .available(offer) = updates.status {
                 UpdateInstallControls(updates: updates, offer: offer) {
                     updates.showsSheet = false
@@ -29,9 +29,9 @@ struct AppUpdateSheet: View {
             } else {
                 HStack {
                     Spacer()
-                    Button("关闭") { updates.showsSheet = false }
+                    Button("Close") { updates.showsSheet = false }
                     if case .failed = updates.status {
-                        Button("重试") { Task { await updates.checkManually() } }
+                        Button("Retry") { Task { await updates.checkManually() } }
                     }
                 }
             }
@@ -40,12 +40,12 @@ struct AppUpdateSheet: View {
         .frame(width: 480)
     }
 
-    private var title: String {
+    private var title: LocalizedStringKey {
         switch updates.status {
-        case let .available(offer): "发现新版本 " + offer.version
-        case .checking: "正在检查更新"
-        case .upToDate: "已是最新版本"
-        default: "检查更新"
+        case let .available(offer): "Version \(offer.version) is available to install"
+        case .checking: "Checking for Updates"
+        case .upToDate: "You’re up to date"
+        default: "Check for Updates"
         }
     }
 }
@@ -57,27 +57,29 @@ struct UpdateInstallControls: View {
 
     var body: some View {
         if updates.isInstalling {
-            ProgressView("正在退出并更新应用…")
+            ProgressView("Quitting the app to install the update…")
         } else if let fraction = updates.downloadFraction {
-            ProgressView(value: fraction) { Text(fraction >= 1 ? "正在校验安装包…" : "正在下载更新…") }
-            Button("取消", action: updates.cancelInstall)
+            ProgressView(value: fraction) {
+                Text(fraction >= 1 ? LocalizedStringKey("Verifying the download…") : "Downloading the update…")
+            }
+            Button("Cancel", action: updates.cancelInstall)
         } else {
             if !updates.installMessage.isEmpty {
                 Text(updates.installMessage).foregroundStyle(.secondary).textSelection(.enabled)
             }
             HStack {
                 if offer.asset == nil || !updates.installMessage.isEmpty {
-                    Link("打开发行页", destination: offer.url)
+                    Link("Open Release Page", destination: offer.url)
                 }
                 Spacer()
                 if let dismiss {
-                    Button("稍后", action: dismiss)
+                    Button("Later", action: dismiss)
                 }
                 if offer.asset != nil {
-                    Button("立即更新", action: updates.installCurrentOffer)
+                    Button("Update Now", action: updates.installCurrentOffer)
                         .buttonStyle(.borderedProminent)
                 } else {
-                    Text("此版本没有可校验的 DMG。").foregroundStyle(.secondary)
+                    Text("This release has no verifiable DMG.").foregroundStyle(.secondary)
                 }
             }
         }

@@ -47,7 +47,7 @@ final class AppUpdateCenter: ObservableObject {
                     helper.terminationHandler = { [weak self] _ in
                         Task { @MainActor in
                             self?.isInstalling = false
-                            self?.installMessage = "应用没有退出，更新已取消。"
+                            self?.installMessage = String(localized: "The app did not quit. The update was canceled.")
                         }
                     }
                 } catch {
@@ -63,7 +63,7 @@ final class AppUpdateCenter: ObservableObject {
                 }
                 DispatchQueue.main.async { NSApp.terminate(nil) }
             } catch {
-                installMessage = Task.isCancelled ? "已取消更新。" : error.localizedDescription
+                installMessage = Task.isCancelled ? String(localized: "Update canceled.") : error.localizedDescription
             }
         }
     }

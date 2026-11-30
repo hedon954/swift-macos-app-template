@@ -11,9 +11,9 @@ struct SettingsView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $destination) {
-                Label("通用", systemImage: "gearshape").tag(SettingsDestination.general)
+                Label("General", systemImage: "gearshape").tag(SettingsDestination.general)
                 if updates.repository != nil {
-                    Label("更新", systemImage: "arrow.down.circle").tag(SettingsDestination.update)
+                    Label("Updates", systemImage: "arrow.down.circle").tag(SettingsDestination.update)
                 }
             }
             .listStyle(.sidebar)
@@ -27,8 +27,8 @@ struct SettingsView: View {
         .toolbar { pageTitle }
     }
 
-    private var title: String {
-        destination == .general ? "通用" : "更新"
+    private var title: LocalizedStringKey {
+        destination == .general ? "General" : "Updates"
     }
 
     @ToolbarContentBuilder private var pageTitle: some ToolbarContent {
@@ -50,9 +50,9 @@ struct SettingsView: View {
             AppUpdateSettingsPage(updates: updates)
         } else {
             Form {
-                Section("当前版本") {
-                    LabeledContent("版本", value: updates.version)
-                    LabeledContent("构建号", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "")
+                Section("Current Version") {
+                    LabeledContent("Version", value: updates.version)
+                    LabeledContent("Build", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "")
                 }
             }
             .formStyle(.grouped)
@@ -65,21 +65,21 @@ struct AppUpdateSettingsPage: View {
 
     var body: some View {
         Form {
-            Section("当前版本") {
-                LabeledContent("版本", value: updates.version)
-                Toggle("启动时检查更新", isOn: $updates.checksOnLaunch)
+            Section("Current Version") {
+                LabeledContent("Version", value: updates.version)
+                Toggle("Check for updates on launch", isOn: $updates.checksOnLaunch)
             }
 
             Section {
-                Button(updates.status == .checking ? "正在检查…" : "检查更新") {
+                Button(updates.status == .checking ? LocalizedStringKey("Checking…") : "Check for Updates") {
                     Task { await updates.checkManually() }
                 }
                 .disabled(updates.isBusy)
                 switch updates.status {
                 case .checking:
-                    ProgressView("正在查询官方发布…").controlSize(.small)
+                    ProgressView("Checking the latest release…").controlSize(.small)
                 case .upToDate:
-                    Text("已是最新版本 \(updates.version)。")
+                    Text("Version \(updates.version) is up to date.")
                 case let .failed(message):
                     Text(message).foregroundStyle(.secondary).textSelection(.enabled)
                 default:
@@ -88,9 +88,9 @@ struct AppUpdateSettingsPage: View {
             }
 
             if case let .available(offer) = updates.status {
-                Section("可用更新") {
-                    LabeledContent("新版本", value: offer.version)
-                    MarkdownText(markdown: offer.notes.isEmpty ? "这个版本没有发布说明。" : offer.notes)
+                Section("Available Update") {
+                    LabeledContent("New Version", value: offer.version)
+                    MarkdownText(markdown: offer.displayNotes)
                     UpdateInstallControls(updates: updates, offer: offer)
                 }
             }
