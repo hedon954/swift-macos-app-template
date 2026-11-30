@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help upgrade setup env generate build run test format format-check lint check verify dmg release clean
+.PHONY: docs-check release-notes help upgrade setup env generate build run test format format-check lint check verify dmg release clean
 
 help:
 	@printf '%s\n' \
@@ -8,10 +8,12 @@ help:
 	  'build / run   Build arm64 Debug / launch this checkout' \
 	  'test          Run arm64 unit tests (optional TEST_FILTER=SwiftAppTests/...)' \
 	  'format        Apply SwiftFormat' \
-	  'check         Run env, format-check and lint without rewriting sources' \
+	  'check         Check documents, environment, formatting and lint' \
 	  'verify        Run check, build and tests' \
 	  'dmg           Package and check a Universal 2 release image' \
 	  'release       Verify this revision and build the release DMG' \
+	  'docs-check     Validate document indexes, versions and lifecycle links' \
+	  'release-notes  Extract reviewed changelog Markdown (RELEASE_TAG=vX.Y.Z)' \
 	  'env / generate / format-check / lint / clean'
 
 setup:
@@ -48,7 +50,11 @@ lint:
 	shellcheck scripts/*.sh Resources/*.sh
 	actionlint
 
-check:
+docs-check:
+	python3 -B scripts/check_docs.py
+	python3 -B -m unittest discover -s scripts/tests
+
+check: docs-check
 	@$(MAKE) env
 	@$(MAKE) format-check
 	@$(MAKE) lint
@@ -58,7 +64,11 @@ verify:
 	@$(MAKE) build
 	@$(MAKE) test
 
+release-notes:
+	python3 -B scripts/release_notes.py "$$RELEASE_TAG"
+
 release:
+	@if test -n "$$RELEASE_TAG"; then $(MAKE) release-notes; fi
 	$(MAKE) verify TEST_FILTER=
 	$(MAKE) dmg
 

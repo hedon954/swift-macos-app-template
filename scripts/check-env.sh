@@ -2,7 +2,7 @@
 # Check local development tools and suggest brew bundle when tools are missing.
 set -euo pipefail
 
-required_commands=(actionlint pre-commit shellcheck swiftformat swiftlint xcodebuild xcodegen xcrun)
+required_commands=(actionlint pre-commit python3 shellcheck swiftformat swiftlint xcodebuild xcodegen xcrun)
 
 missing=()
 for command_name in "${required_commands[@]}"; do

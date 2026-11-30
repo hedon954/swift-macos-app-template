@@ -1,6 +1,7 @@
 # ADR NNNN — Title
 
 - Status: Proposed
+- Version: unreleased
 - Date: YYYY-MM-DD
 - Partially supersedes: None
 - Superseded by: None

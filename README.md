@@ -16,3 +16,5 @@ Set `UPDATE_REPOSITORY` in `Config/App.xcconfig` to your product's public GitHub
 - `make run` opens the arm64 Debug build for this checkout. Run a specific test with `make test TEST_FILTER=SwiftAppTests/AppBundleTests`.
 - `make release` verifies the project, creates `build/release/<app>-<version>.dmg`, and checks every Mach-O binary for both arm64 and x86_64. Pushing a matching `v*` version tag triggers the GitHub Release workflow. The template uses ad hoc signing by default. Apple notarization requires separate configuration.
 - Run `make` to list all commands. The repository includes the automation scripts and engineering skills.
+
+See the [project documentation](docs/README.md) for product requirements, architecture decisions, technical designs, and release notes.

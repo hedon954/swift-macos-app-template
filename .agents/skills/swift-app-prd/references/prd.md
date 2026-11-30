@@ -1,10 +1,12 @@
 # PRD NNN — Title
 
 - Status: Proposed
+- Version: unreleased
 - Date: YYYY-MM-DD
 - Revises: None
 - Revised by: None
 - Based on: None
+- Technical design: Pending
 - Related decisions: Pending
 
 ## Context
