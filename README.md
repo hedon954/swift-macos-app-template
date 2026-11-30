@@ -12,6 +12,8 @@ make run
 make verify
 ```
 
+CI runs these checks on `macos-15` by default. Set the repository's Actions variable `MACOS_CI_RUNNER` to another macOS arm64 runner label, such as `macos-26`, to select a different runner.
+
 Once you have checked the app, run `make upgrade` to install it locally. The wizard updates `Config/App.xcconfig`, the titles of both READMEs, and the Codex environment name. The internal scheme is `SwiftApp`. Set the minimum OS version in `project.yml`.
 
 Set `UPDATE_REPOSITORY` in `Config/App.xcconfig` to your product's public GitHub repository in `owner/repo` format. Leave it empty to show only the version and build number in Settings. When configured, users can check from the app menu or the Updates pane, read Markdown release notes, and select **Update Now** to download, verify, install, and relaunch. Publish one Universal 2 DMG per release. The app verifies it against the SHA-256 digest supplied by GitHub. Move the app from a disk image or read-only directory to a writable location before updating. Release builds check on launch at most once per 24 hours by default. Debug builds disable launch checks by default.

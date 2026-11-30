@@ -12,6 +12,8 @@ make run
 make verify
 ```
 
+CI 默认使用 `macos-15` 运行验证。将仓库的 Actions 变量 `MACOS_CI_RUNNER` 设为其他 macOS arm64 运行器标签，例如 `macos-26`，即可切换运行器。
+
 确认效果后，用 `make upgrade` 安装到本机。向导维护 `Config/App.xcconfig`、中英文 README 的标题和 Codex 环境显示名。内部 scheme 为 `SwiftApp`，最低系统版本在 `project.yml` 中配置。
 
 在 `Config/App.xcconfig` 将 `UPDATE_REPOSITORY` 设为产品自己的公开 GitHub 仓库（格式为 `owner/repo`）。留空时，设置窗口仅显示版本和构建号。配置后可通过应用菜单或设置的「更新」页手动检查，以 Markdown 阅读发行说明，点击「立即更新」下载、校验、安装并重启。每次发布上传一个 Universal 2 DMG，应用使用 GitHub 为该附件提供的 SHA-256 校验下载。磁盘映像或只读目录内的 App 需先移到可写目录。Release 默认允许启动检查，24 小时内最多一次，Debug 默认关闭。
