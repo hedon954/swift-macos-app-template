@@ -1,0 +1,97 @@
+import Foundation
+
+struct ReleaseRepository: Equatable, Sendable {
+    let slug: String
+
+    init?(_ raw: String?) {
+        let value = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard value.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9_.-]+/) != nil,
+              let name = value.split(separator: "/").last, name != ".", name != ".." else { return nil }
+        slug = value
+    }
+
+    var apiURL: URL {
+        URL.httpsAPI.appending(path: "repos/\(slug)/releases/latest")
+    }
+
+    func releaseURL(tag: String) -> URL {
+        URL.httpsGitHub.appending(path: "\(slug)/releases/tag/\(tag)")
+    }
+}
+
+private extension URL {
+    static let httpsAPI = URL(string: "https://api.github.com")!
+    static let httpsGitHub = URL(string: "https://github.com")!
+}
+
+struct AppVersion: Comparable {
+    private var components: [UInt64]
+
+    init?(_ tag: String) {
+        let bare = tag.first?.lowercased() == "v" ? tag.dropFirst() : tag[...]
+        let parts = bare.split(separator: ".", omittingEmptySubsequences: false)
+        guard (1 ... 4).contains(parts.count), bare.count <= 32 else { return nil }
+        var values: [UInt64] = []
+        for part in parts {
+            guard !part.isEmpty, part.utf8.allSatisfy({ (48 ... 57).contains($0) }),
+                  let value = UInt64(part) else { return nil }
+            values.append(value)
+        }
+        components = values + Array(repeating: 0, count: 4 - values.count)
+    }
+
+    static func < (lhs: Self, rhs: Self) -> Bool {
+        lhs.components.lexicographicallyPrecedes(rhs.components)
+    }
+}
+
+struct AppUpdateOffer: Equatable, Sendable {
+    let version: String
+    let notes: String
+    let url: URL
+}
+
+enum ReleaseFeedError: String, LocalizedError {
+    case unavailable = "无法连接更新服务，请稍后重试。"
+    case missing = "没有找到公开的正式发布版本。"
+    case limited = "GitHub 暂时限制了请求，请稍后重试。"
+    case invalidVersion = "无法识别版本号。"
+
+    var errorDescription: String? {
+        rawValue
+    }
+}
+
+enum GitHubReleaseFeed {
+    private struct Release: Decodable {
+        var tagName: String
+        var body: String?
+        var draft: Bool
+        var prerelease: Bool
+    }
+
+    static func check(_ repository: ReleaseRepository, current: String) async throws -> AppUpdateOffer? {
+        var request = URLRequest(url: repository.apiURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        let (data, response) = try await URLSession.shared.data(for: request)
+        return try offer(from: data, status: (response as? HTTPURLResponse)?.statusCode, repository: repository, current: current)
+    }
+
+    static func offer(from data: Data, status: Int?, repository: ReleaseRepository, current: String) throws -> AppUpdateOffer? {
+        switch status {
+        case 200: break
+        case 404: throw ReleaseFeedError.missing
+        case 403, 429: throw ReleaseFeedError.limited
+        default: throw ReleaseFeedError.unavailable
+        }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let release = try decoder.decode(Release.self, from: data)
+        guard !release.draft, !release.prerelease else { throw ReleaseFeedError.missing }
+        guard let remote = AppVersion(release.tagName), let local = AppVersion(current) else {
+            throw ReleaseFeedError.invalidVersion
+        }
+        guard remote > local else { return nil }
+        return AppUpdateOffer(version: release.tagName, notes: release.body ?? "", url: repository.releaseURL(tag: release.tagName))
+    }
+}

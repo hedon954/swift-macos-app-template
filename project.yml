@@ -20,6 +20,7 @@ targets:
       base:
         PRODUCT_NAME: "$(APP_NAME)"
         PRODUCT_MODULE_NAME: SwiftApp
+        INFOPLIST_FILE: Config/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: "$(APP_BUNDLE_ID)"
         INFOPLIST_KEY_CFBundleDisplayName: "$(APP_NAME)"
         ENABLE_HARDENED_RUNTIME: YES

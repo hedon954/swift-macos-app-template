@@ -11,6 +11,7 @@ git init -q
 cat >> Config/App.xcconfig <<'CONFIG'
 APP_NAME = Template Smoke
 APP_BUNDLE_ID = com.example.template-smoke
+UPDATE_REPOSITORY = example/template-smoke
 CONFIG
 make setup
 make release
@@ -21,6 +22,7 @@ app="$INSTALL_DIR/Template Smoke.app"
 binary="$app/Contents/MacOS/Template Smoke"
 [[ "$(lipo "$binary" -archs)" == arm64 ]]
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" == com.example.template-smoke ]]
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :UpdateRepository' "$app/Contents/Info.plist")" == example/template-smoke ]]
 codesign --verify --strict "$app"
 universal=$(./scripts/xcodebuild.sh universal --app-path)
 ./scripts/verify-universal.sh "$universal"
