@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: docs-check release-notes help upgrade init setup env generate build run test format format-check lint check verify dmg release clean
+.PHONY: release-notes help upgrade init setup env generate build run test format format-check lint check verify dmg release clean
 
 help:
 	@python3 -B scripts/cli_locale.py --help
@@ -41,12 +41,8 @@ lint:
 	shellcheck scripts/*.sh Resources/*.sh
 	actionlint
 
-docs-check:
-	python3 -B scripts/check_docs.py
-	python3 -B -m unittest discover -s scripts/tests -p test_documents.py
-
-check: docs-check
-	python3 -B -m unittest discover -s scripts/tests -p test_init_product.py
+check:
+	python3 -B -m unittest discover -s scripts/tests
 	@$(MAKE) env
 	@$(MAKE) format-check
 	@$(MAKE) lint

@@ -42,11 +42,10 @@ COMMANDS = (
     ("build / run", "Build arm64 Debug / launch this checkout"),
     ("test", "Run arm64 unit tests (optional TEST_FILTER=SwiftAppTests/...)"),
     ("format", "Apply SwiftFormat"),
-    ("check", "Check documents, environment, formatting and lint"),
+    ("check", "Run script tests and check tools, formatting and lint"),
     ("verify", "Run check, build and tests"),
     ("dmg", "Package and check a Universal 2 release image"),
     ("release", "Verify this revision and build the release DMG"),
-    ("docs-check", "Validate document indexes, versions and lifecycle links"),
     ("release-notes", "Extract reviewed changelog Markdown (RELEASE_TAG=vX.Y.Z)"),
     ("env / generate / format-check / lint / clean", ""),
 )

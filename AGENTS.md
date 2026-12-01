@@ -4,4 +4,4 @@ Use `make upgrade` to install the app locally and `make run` to run this checkou
 
 Before changing behavior, design, or long-term constraints, read the [document lifecycle](docs/README.md) and the relevant active indexes. Add user-visible changes to the Unreleased section of the changelog.
 
-Write commit subjects, commit bodies, and canonical project documentation in English. Keep translated READMEs and user-facing localization resources alongside their English sources.
+Write commit messages and general project documentation in English. For PRDs and ADRs, use the requested document language. When drafting a new one, default to the language of the user's request. Keep translated READMEs, skill outlines, and user-facing localization resources alongside their English sources.

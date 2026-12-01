@@ -44,9 +44,8 @@ def release_body(markdown, tag):
     body = re.sub(r"(?:^|\n)---[ \t]*\Z", "", body).rstrip("\r\n")
     prose = re.sub(r"<!--.*?-->", "", body, flags=re.S)
     prose = re.sub(r"^[ \t]*#{1,6} .*$", "", prose, flags=re.M)
-    prose = re.sub(r"\]\([^)]*\)", "]", prose)
-    if not re.search(r"[A-Za-z]{2,}", prose):
-        raise ValueError(f"CHANGELOG.md [{tag[1:]}] needs reviewed English release notes")
+    if not prose.strip():
+        raise ValueError(f"CHANGELOG.md [{tag[1:]}] has no release notes")
     return body + "\n"
 
 

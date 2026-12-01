@@ -7,4 +7,4 @@ Use `make check` during development. Reproduce individual test failures with `TE
 
 Check the observable outcomes in the requirement. Exercise windows, menu commands, and keyboard shortcuts in the app built from this checkout. Distinguish automated results, observed interactions, and environments still to be tested. When changing install paths or naming, test an initial install and a second upgrade in a temporary `INSTALL_DIR`.
 
-Use the [active indexes](../../../docs/README.md) to check the affected PRD acceptance criteria, runtime checks in the TDD, and accepted ADRs. Run `make docs-check` to verify document links.
+Use the [active indexes](../../../docs/README.md) to check the affected PRD acceptance criteria, runtime checks in the TDD, and accepted ADRs.
