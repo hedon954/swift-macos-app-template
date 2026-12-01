@@ -16,7 +16,7 @@ concurrency:
 jobs:
   verify:
     name: make verify
-    runs-on: ${{ vars.MACOS_CI_RUNNER || 'macos-15' }}
+    runs-on: ${{ vars.MACOS_CI_RUNNER || 'macos-26' }}
     steps:
       - uses: actions/checkout@v6
 

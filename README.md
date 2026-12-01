@@ -12,7 +12,7 @@ make run
 make verify
 ```
 
-CI runs these checks on `macos-15` by default. Set the repository's Actions variable `MACOS_CI_RUNNER` to another macOS arm64 runner label, such as `macos-26`, to select a different runner.
+CI and release builds use the `macos-26` arm64 runner by default. Set the repository's Actions variable `MACOS_CI_RUNNER` to override the runner for both workflows.
 
 Once you have checked the app, run `make upgrade` to install it locally. The wizard updates `Config/App.xcconfig`, the titles of both READMEs, and the Codex environment name. The internal scheme is `SwiftApp`. Set the minimum OS version in `project.yml`.
 

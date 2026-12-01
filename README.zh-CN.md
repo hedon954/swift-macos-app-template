@@ -12,7 +12,7 @@ make run
 make verify
 ```
 
-CI 默认使用 `macos-15` 运行验证。将仓库的 Actions 变量 `MACOS_CI_RUNNER` 设为其他 macOS arm64 运行器标签，例如 `macos-26`，即可切换运行器。
+CI 验证和发布构建默认使用 `macos-26` arm64 运行器。仓库的 Actions 变量 `MACOS_CI_RUNNER` 可覆盖两个工作流的运行器。
 
 确认效果后，用 `make upgrade` 安装到本机。向导维护 `Config/App.xcconfig`、中英文 README 的标题和 Codex 环境显示名。内部 scheme 为 `SwiftApp`，最低系统版本在 `project.yml` 中配置。
 
