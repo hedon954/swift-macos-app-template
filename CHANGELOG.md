@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Download an update through the configured HTTP or SOCKS proxy, then try a direct connection if that download fails. A machine without a proxy still downloads directly.
 - Removed the document checker from `make check`. PRD and ADR conventions are documented in their skills and outlines.
 - The requirements and architecture decision skills include English and Chinese outlines and choose one using the requested document language.
 - New projects run CI and build releases on `macos-26` arm64 by default.
